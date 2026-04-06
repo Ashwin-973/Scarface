@@ -7,19 +7,20 @@ import Home from './pages/Home';
 import MovieDetails from './pages/MovieDetails';
 import Profile from './pages/Profile';
 import Auth from './pages/Auth';
+import AdminMovies from './pages/AdminMovies';
 
-// Wrapper: redirects to /login if not authenticated
+// Redirects to /auth if not authenticated
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
   if (loading) return (
-    <div className="min-h-screen bg-[#131313] flex items-center justify-center">
+    <div className="min-h-screen flex items-center justify-center" style={{ background: '#131313' }}>
       <div className="w-10 h-10 border-2 border-[#ffb599] border-t-transparent rounded-full animate-spin" />
     </div>
   );
   return user ? children : <Navigate to="/auth" replace />;
 }
 
-// Wrapper: redirects authenticated users away from login/landing
+// Redirects authenticated users away from landing/login
 function PublicRoute({ children }) {
   const { user, loading } = useAuth();
   if (loading) return null;
@@ -37,6 +38,7 @@ function AppRoutes() {
       {/* Protected */}
       <Route path="/home" element={<ProtectedRoute><Home /></ProtectedRoute>} />
       <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+      <Route path="/admin" element={<ProtectedRoute><AdminMovies /></ProtectedRoute>} />
 
       {/* Catch-all */}
       <Route path="*" element={<Navigate to="/" replace />} />

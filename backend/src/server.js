@@ -16,9 +16,25 @@ const PORT = process.env.PORT || 5000;
 app.use(helmet());
 app.use(morgan('dev'));
 
-// CORS — allow frontend origin
+// CORS — allow any localhost in dev; restrict in production via CLIENT_ORIGIN
+const allowedOrigins = process.env.CLIENT_ORIGIN
+  ? process.env.CLIENT_ORIGIN.split(',').map(o => o.trim())
+  : null;
+
 app.use(cors({
-  origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+  origin: (origin, callback) => {
+    // Allow requests with no origin (curl, Postman, server-to-server)
+    if (!origin) return callback(null, true);
+    // In dev: allow any localhost regardless of port
+    if (!allowedOrigins && /^http:\/\/localhost:\d+$/.test(origin)) {
+      return callback(null, true);
+    }
+    // In prod: check against the whitelist
+    if (allowedOrigins && allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    callback(new Error(`CORS: Origin ${origin} not allowed`));
+  },
   credentials: true,
 }));
 

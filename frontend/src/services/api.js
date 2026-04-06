@@ -7,7 +7,7 @@ const api = axios.create({ baseURL: API_BASE });
 
 // Attach Supabase JWT to every request automatically
 api.interceptors.request.use(async (config) => {
-  if (!supabase) return config; // No Supabase configured — skip
+  if (!supabase) return config;
   const { data: { session } } = await supabase.auth.getSession();
   if (session?.access_token) {
     config.headers.Authorization = `Bearer ${session.access_token}`;
@@ -15,7 +15,7 @@ api.interceptors.request.use(async (config) => {
   return config;
 });
 
-// ── Movies ──────────────────────────────────────────────────────────────────
+// ── Movies (public) ──────────────────────────────────────────────────────────
 export const fetchTrending = (limit = 10) =>
   api.get('/movies/trending', { params: { limit } }).then(r => r.data);
 
@@ -27,6 +27,16 @@ export const fetchMovieById = (id) =>
 
 export const fetchRecommendations = () =>
   api.get('/movies/recommendations/me').then(r => r.data);
+
+// ── Movies CRUD (protected) ───────────────────────────────────────────────────
+export const createMovie = (movieData) =>
+  api.post('/movies', movieData).then(r => r.data);
+
+export const updateMovie = (id, movieData) =>
+  api.put(`/movies/${id}`, movieData).then(r => r.data);
+
+export const deleteMovie = (id) =>
+  api.delete(`/movies/${id}`).then(r => r.data);
 
 // ── Reviews ──────────────────────────────────────────────────────────────────
 export const fetchReviewsByMovie = (movieId) =>

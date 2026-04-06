@@ -1,22 +1,9 @@
 import { Link } from 'react-router-dom';
 
-const FALLBACK_POSTERS = {
-  'The Godfather':          'https://images.unsplash.com/photo-1534809027769-b00d750a6bac?w=400&q=80',
-  'Fight Club':             'https://images.unsplash.com/photo-1509347528160-9a9e33742cdb?w=400&q=80',
-  'Goodfellas':             'https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=400&q=80',
-  'Pulp Fiction':           'https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?w=400&q=80',
-  'The Matrix':             'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=400&q=80',
-  'Scarface':               'https://images.unsplash.com/photo-1499336315816-097655dcfbda?w=400&q=80',
-  'No Country for Old Men': 'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?w=400&q=80',
-  'Interstellar':           'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=400&q=80',
-  'The Dark Knight':        'https://images.unsplash.com/photo-1531259683007-016a7b628fc3?w=400&q=80',
-  'The Godfather Part II':  'https://images.unsplash.com/photo-1534809027769-b00d750a6bac?w=400&q=80',
-  'default':                'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=400&q=80',
-};
+const PLACEHOLDER = 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=400&q=80';
 
 export default function MovieCard({ movie, size = 'md' }) {
-  const { movie_id, title, release_year, avg_rating, language } = movie || {};
-  const posterUrl = FALLBACK_POSTERS[title] || FALLBACK_POSTERS['default'];
+  const { movie_id, title, release_year, avg_rating, language, image_url } = movie || {};
 
   const widths = { sm: '200px', md: '280px', lg: '350px' };
   const width = widths[size] || widths.md;
@@ -30,9 +17,10 @@ export default function MovieCard({ movie, size = 'md' }) {
       <div className="relative overflow-hidden mb-4"
         style={{ aspectRatio: '2/3', borderRadius: '0.25rem', boxShadow: '0 20px 50px rgba(0,0,0,0.5)' }}>
         <img
-          src={posterUrl}
+          src={image_url || PLACEHOLDER}
           alt={title}
           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+          onError={(e) => { e.target.src = PLACEHOLDER; }}
         />
         {/* Gradient overlay */}
         <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"

@@ -1,16 +1,17 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
-import { useState } from 'react';
 
 export default function Navbar() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const location = useLocation();
 
   const handleSignOut = async () => {
     await signOut();
     navigate('/');
   };
+
+  const isActive = (path) => location.pathname === path;
 
   return (
     <nav className="fixed top-0 w-full z-50 flex justify-between items-center px-8 md:px-12 py-5"
@@ -27,17 +28,16 @@ export default function Navbar() {
       <div className="hidden md:flex items-center gap-10">
         {user ? (
           <>
-            <NavLink to="/home">Explore</NavLink>
-            <NavLink to="/home">Recommendations</NavLink>
-            <NavLink to="/profile">Watchlist</NavLink>
-            <NavLink to="/profile">Community</NavLink>
+            <NavLink to="/home" active={isActive('/home')}>Explore</NavLink>
+            <NavLink to="/home" active={false}>Recommendations</NavLink>
+            <NavLink to="/profile" active={isActive('/profile')}>Watchlist</NavLink>
+            <NavLink to="/admin" active={isActive('/admin')}>Admin</NavLink>
           </>
         ) : (
           <>
-            <NavLink to="/">Explore</NavLink>
-            <NavLink to="/">Recommendations</NavLink>
-            <NavLink to="/">Watchlist</NavLink>
-            <NavLink to="/">Community</NavLink>
+            <NavLink to="/" active={false}>Explore</NavLink>
+            <NavLink to="/" active={false}>Recommendations</NavLink>
+            <NavLink to="/" active={false}>Community</NavLink>
           </>
         )}
       </div>
@@ -47,8 +47,8 @@ export default function Navbar() {
         {user ? (
           <>
             <Link to="/profile"
-              className="w-9 h-9 rounded-full flex items-center justify-center text-sm font-black uppercase"
-              style={{ background: 'linear-gradient(135deg,#ffb599,#ef6c33)', color: '#5a1c00' }}>
+              className="w-9 h-9 rounded-full flex items-center justify-center text-sm font-black uppercase transition-transform hover:scale-110"
+              style={{ background: 'linear-gradient(135deg,#ffb599,#ef6c33)', color: '#5a1c00', fontFamily: 'Epilogue' }}>
               {(user.user_metadata?.username?.[0] || user.email[0]).toUpperCase()}
             </Link>
             <button onClick={handleSignOut}
@@ -84,13 +84,17 @@ export default function Navbar() {
   );
 }
 
-function NavLink({ to, children }) {
+function NavLink({ to, children, active }) {
   return (
     <Link to={to}
-      className="text-xs font-black uppercase tracking-widest transition-colors"
-      style={{ fontFamily: 'Epilogue, sans-serif', color: '#a78b80' }}
-      onMouseOver={e => e.target.style.color = '#e5e2e1'}
-      onMouseOut={e => e.target.style.color = '#a78b80'}>
+      className="text-xs font-black uppercase tracking-widest transition-colors pb-1"
+      style={{
+        fontFamily: 'Epilogue, sans-serif',
+        color: active ? '#ffb599' : '#a78b80',
+        borderBottom: active ? '2px solid #ffb599' : '2px solid transparent',
+      }}
+      onMouseOver={e => { if (!active) e.target.style.color = '#e5e2e1'; }}
+      onMouseOut={e => { if (!active) e.target.style.color = '#a78b80'; }}>
       {children}
     </Link>
   );
