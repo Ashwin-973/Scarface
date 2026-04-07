@@ -3,14 +3,7 @@ import Footer from '../components/layout/Footer';
 import Carousel from '../components/movies/Carousel';
 import { useMovies, useRecommendations } from '../hooks/useMovies';
 import { useAuth } from '../hooks/useAuth';
-
-// Featured movie hero banner (static for now)
-const FEATURED = {
-  title: 'No Country for Old Men',
-  year: 2007,
-  genre: 'Crime · Thriller · Neo-Western',
-  description: 'Violence and its consequences echo across a desolate Texas landscape as a hunter stumbles upon a drug deal gone wrong. The Coen Brothers at their most relentless.',
-};
+import { Link } from 'react-router-dom';
 
 export default function Home() {
   const { user } = useAuth();
@@ -18,18 +11,30 @@ export default function Home() {
   const { recommendations, loading: recsLoading } = useRecommendations();
   const username = user?.user_metadata?.username || user?.email?.split('@')[0] || 'Auteur';
 
+  // Use top 5 trending for the hero background, show its title
+  const featuredMovie = trending[0] || movies[0];
+
   return (
     <div style={{ background: '#131313', minHeight: '100vh' }}>
       <Navbar />
 
       {/* ── FEATURED HERO BANNER ──────────────────────────────── */}
-      <section className="relative h-[70vh] flex items-end overflow-hidden"
-        style={{ paddingTop: '80px' }}>
-        {/* Background */}
+      <section className="relative h-[65vh] flex items-end overflow-hidden" style={{ paddingTop: '80px' }}>
+        {/* Blurred poster as background when we have a real movie */}
+        {featuredMovie?.image_url && (
+          <div className="absolute inset-0 z-0">
+            <img
+              src={featuredMovie.image_url}
+              alt=""
+              className="w-full h-full object-cover"
+              style={{ filter: 'blur(60px) brightness(0.25)', transform: 'scale(1.2)' }}
+            />
+          </div>
+        )}
+
+        {/* Fallback gradient */}
         <div className="absolute inset-0 z-0"
-          style={{
-            background: 'linear-gradient(135deg, #0e0e0e 0%, #1a0800 50%, #0e0e0e 100%)',
-          }}>
+          style={{ background: 'linear-gradient(135deg, #0e0e0e 0%, #1a0800 50%, #0e0e0e 100%)' }}>
           <div className="absolute inset-0 opacity-30"
             style={{
               backgroundImage: `radial-gradient(ellipse at 20% 60%, rgba(239,108,51,0.4) 0%, transparent 50%),
@@ -37,46 +42,61 @@ export default function Home() {
             }} />
         </div>
 
-        {/* Content */}
         <div className="relative z-10 px-8 md:px-16 pb-16 max-w-3xl">
           <span className="inline-block text-[10px] uppercase tracking-[0.4em] mb-4"
             style={{ fontFamily: 'Space Grotesk', color: '#ffb599' }}>
-            Featured Tonight
+            {featuredMovie ? 'Featured Tonight' : 'Welcome Back'}
           </span>
-          <h1 className="font-black uppercase leading-[0.9] mb-5"
-            style={{ fontFamily: 'Epilogue', fontSize: 'clamp(2.5rem, 6vw, 5rem)', color: '#e5e2e1', letterSpacing: '-0.02em' }}>
-            {FEATURED.title}
-          </h1>
-          <p className="text-sm mb-3" style={{ fontFamily: 'Space Grotesk', color: '#a78b80', letterSpacing: '0.1em' }}>
-            {FEATURED.year} · {FEATURED.genre}
-          </p>
-          <p className="text-base max-w-xl mb-8 leading-relaxed"
-            style={{ fontFamily: 'Inter', color: '#e0c0b5', fontWeight: 300 }}>
-            {FEATURED.description}
-          </p>
-          <div className="flex gap-4">
-            <button className="px-8 py-3 text-sm font-black uppercase tracking-widest"
-              style={{
-                fontFamily: 'Epilogue',
-                background: 'linear-gradient(135deg,#ffb599,#ef6c33)',
-                color: '#5a1c00',
-                borderRadius: '0.125rem',
-                boxShadow: '0 0 20px rgba(239,108,51,0.3)',
-              }}>
-              ▶ Play
-            </button>
-            <button className="px-8 py-3 text-sm font-black uppercase tracking-widest"
-              style={{
-                fontFamily: 'Epilogue',
-                background: 'rgba(53,53,52,0.5)',
-                backdropFilter: 'blur(20px)',
-                color: '#e5e2e1',
-                border: '1px solid rgba(255,255,255,0.1)',
-                borderRadius: '0.125rem',
-              }}>
-              More Info
-            </button>
-          </div>
+
+          {featuredMovie ? (
+            <>
+              <h1 className="font-black uppercase leading-[0.9] mb-5"
+                style={{ fontFamily: 'Epilogue', fontSize: 'clamp(2.5rem, 6vw, 5rem)', color: '#e5e2e1', letterSpacing: '-0.02em' }}>
+                {featuredMovie.title}
+                <span className="block text-2xl mt-2" style={{ color: '#ffb599' }}>
+                  ({featuredMovie.release_year})
+                </span>
+              </h1>
+              <div className="flex gap-4">
+                <Link to={`/movie/${featuredMovie.movie_id}`}
+                  className="px-8 py-3 text-sm font-black uppercase tracking-widest transition-all hover:scale-105"
+                  style={{
+                    fontFamily: 'Epilogue',
+                    background: 'linear-gradient(135deg,#ffb599,#ef6c33)',
+                    color: '#5a1c00',
+                    borderRadius: '0.125rem',
+                    boxShadow: '0 0 20px rgba(239,108,51,0.3)',
+                  }}>
+                  ▶ View Details
+                </Link>
+                <Link to="/recommendations"
+                  className="px-8 py-3 text-sm font-black uppercase tracking-widest"
+                  style={{
+                    fontFamily: 'Epilogue',
+                    background: 'rgba(53,53,52,0.5)',
+                    backdropFilter: 'blur(20px)',
+                    color: '#e5e2e1',
+                    border: '1px solid rgba(255,255,255,0.1)',
+                    borderRadius: '0.125rem',
+                  }}>
+                  My Picks
+                </Link>
+              </div>
+            </>
+          ) : (
+            <>
+              <h1 className="font-black uppercase leading-[0.9] mb-5"
+                style={{ fontFamily: 'Epilogue', fontSize: 'clamp(2.5rem, 6vw, 5rem)', color: '#e5e2e1', letterSpacing: '-0.02em' }}>
+                Welcome,<br />
+                <span style={{ color: '#ffb599' }}>{username}</span>
+              </h1>
+              <p className="text-base mb-6" style={{ fontFamily: 'Inter', color: '#a78b80', fontWeight: 300 }}>
+                Add movies via the{' '}
+                <Link to="/admin" style={{ color: '#ffb599' }}>Admin Panel</Link>{' '}
+                to populate your lobby.
+              </p>
+            </>
+          )}
         </div>
 
         {/* Bottom fade */}
@@ -91,26 +111,28 @@ export default function Home() {
           subtitle="Sélection du Jour"
           movies={trending}
           loading={loading}
-          cardSize="md"
+          emptyMessage="No trending data yet — add movies and ratings in the Admin panel."
+          emptyLink="/admin"
         />
 
-        {recommendations.length > 0 && (
+        <Carousel
+          title="Top Rated"
+          subtitle="The Auteur Selection"
+          movies={movies}
+          loading={loading}
+          emptyMessage="No movies yet."
+          emptyLink="/admin"
+        />
+
+        {(recommendations.length > 0 || recsLoading) && (
           <Carousel
-            title="Because You Watched"
+            title="Because You Like It"
             subtitle={`Curated for ${username}`}
             movies={recommendations.map(r => r.movie || r)}
             loading={recsLoading}
-            cardSize="md"
+            emptyMessage=""
           />
         )}
-
-        <Carousel
-          title="Top Rated in Crime"
-          subtitle="The Auteur Selection"
-          movies={movies.slice(0, 10)}
-          loading={loading}
-          cardSize="md"
-        />
       </div>
 
       <Footer />

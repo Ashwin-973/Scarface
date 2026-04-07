@@ -8,20 +8,21 @@ import MovieDetails from './pages/MovieDetails';
 import Profile from './pages/Profile';
 import Auth from './pages/Auth';
 import AdminMovies from './pages/AdminMovies';
+import Recommendations from './pages/Recommendations';
 
-// Redirects to /auth if not authenticated
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
   if (loading) return (
     <div className="min-h-screen flex items-center justify-center" style={{ background: '#131313' }}>
-      <div className="w-10 h-10 border-2 border-[#ffb599] border-t-transparent rounded-full animate-spin" />
+      <div className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin"
+        style={{ borderColor: '#ffb599', borderTopColor: 'transparent' }} />
     </div>
   );
   return user ? children : <Navigate to="/auth" replace />;
 }
 
-// Redirects authenticated users away from landing/login
-function PublicRoute({ children }) {
+// Auth-only guard — only redirects AWAY from the login page once authenticated
+function AuthRoute({ children }) {
   const { user, loading } = useAuth();
   if (loading) return null;
   return !user ? children : <Navigate to="/home" replace />;
@@ -30,15 +31,20 @@ function PublicRoute({ children }) {
 function AppRoutes() {
   return (
     <Routes>
-      {/* Public */}
-      <Route path="/" element={<PublicRoute><Landing /></PublicRoute>} />
-      <Route path="/auth" element={<PublicRoute><Auth /></PublicRoute>} />
+      {/* Landing is always accessible — logged-in users see "Enter Lobby" CTA */}
+      <Route path="/" element={<Landing />} />
+
+      {/* Auth pages redirect to /home when already signed in */}
+      <Route path="/auth" element={<AuthRoute><Auth /></AuthRoute>} />
+
+      {/* Public movie detail — anyone can browse */}
       <Route path="/movie/:id" element={<MovieDetails />} />
 
       {/* Protected */}
-      <Route path="/home" element={<ProtectedRoute><Home /></ProtectedRoute>} />
-      <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
-      <Route path="/admin" element={<ProtectedRoute><AdminMovies /></ProtectedRoute>} />
+      <Route path="/home"            element={<ProtectedRoute><Home /></ProtectedRoute>} />
+      <Route path="/profile"         element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+      <Route path="/recommendations" element={<ProtectedRoute><Recommendations /></ProtectedRoute>} />
+      <Route path="/admin"           element={<ProtectedRoute><AdminMovies /></ProtectedRoute>} />
 
       {/* Catch-all */}
       <Route path="*" element={<Navigate to="/" replace />} />

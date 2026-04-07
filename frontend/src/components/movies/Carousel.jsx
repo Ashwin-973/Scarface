@@ -1,7 +1,16 @@
 import { useRef } from 'react';
+import { Link } from 'react-router-dom';
 import MovieCard from './MovieCard';
 
-export default function Carousel({ title, subtitle, movies = [], cardSize = 'md', loading = false }) {
+export default function Carousel({
+  title,
+  subtitle,
+  movies = [],
+  cardSize = 'md',
+  loading = false,
+  emptyMessage = 'No movies found.',
+  emptyLink = null,
+}) {
   const scrollRef = useRef(null);
 
   const scroll = (dir) => {
@@ -9,6 +18,7 @@ export default function Carousel({ title, subtitle, movies = [], cardSize = 'md'
     scrollRef.current?.scrollBy({ left: amount, behavior: 'smooth' });
   };
 
+  const cardWidth = cardSize === 'lg' ? '350px' : '280px';
   const skeletons = Array(5).fill(null);
 
   return (
@@ -28,18 +38,20 @@ export default function Carousel({ title, subtitle, movies = [], cardSize = 'md'
           </h2>
         </div>
 
-        {/* Scroll controls */}
-        <div className="flex gap-3">
-          {['left', 'right'].map(dir => (
-            <button key={dir} onClick={() => scroll(dir)}
-              className="w-10 h-10 flex items-center justify-center transition-colors rounded-full"
-              style={{ background: 'rgba(53,53,52,0.4)', backdropFilter: 'blur(20px)', color: '#e5e2e1' }}
-              onMouseOver={e => e.currentTarget.style.color = '#ffb599'}
-              onMouseOut={e => e.currentTarget.style.color = '#e5e2e1'}>
-              {dir === 'left' ? '←' : '→'}
-            </button>
-          ))}
-        </div>
+        {/* Scroll controls — only when there are movies */}
+        {movies.length > 0 && (
+          <div className="flex gap-3">
+            {['left', 'right'].map(dir => (
+              <button key={dir} onClick={() => scroll(dir)}
+                className="w-10 h-10 flex items-center justify-center transition-colors rounded-full"
+                style={{ background: 'rgba(53,53,52,0.4)', backdropFilter: 'blur(20px)', color: '#e5e2e1' }}
+                onMouseOver={e => e.currentTarget.style.color = '#ffb599'}
+                onMouseOut={e => e.currentTarget.style.color = '#e5e2e1'}>
+                {dir === 'left' ? '←' : '→'}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Scroll Track */}
@@ -49,22 +61,29 @@ export default function Carousel({ title, subtitle, movies = [], cardSize = 'md'
 
         {loading
           ? skeletons.map((_, i) => (
-            <div key={i} className="flex-none animate-pulse" style={{ width: cardSize === 'lg' ? '350px' : '280px' }}>
+            <div key={i} className="flex-none animate-pulse" style={{ width: cardWidth }}>
               <div style={{ aspectRatio: '2/3', background: '#1c1b1b', borderRadius: '0.25rem' }} />
               <div className="mt-4 h-4 rounded" style={{ background: '#1c1b1b', width: '70%' }} />
               <div className="mt-2 h-3 rounded" style={{ background: '#1c1b1b', width: '40%' }} />
             </div>
           ))
-          : movies.map(movie => (
-            <MovieCard key={movie.movie_id} movie={movie} size={cardSize} />
-          ))
+          : movies.length > 0
+            ? movies.map(movie => (
+              <MovieCard key={movie.movie_id} movie={movie} size={cardSize} />
+            ))
+            : (
+              <div className="py-10 flex flex-col justify-center">
+                <p className="text-sm" style={{ fontFamily: 'Inter', color: '#4a4a4a' }}>
+                  {emptyMessage}
+                  {emptyLink && (
+                    <Link to={emptyLink} className="ml-2" style={{ color: '#ffb599' }}>
+                      Add movies →
+                    </Link>
+                  )}
+                </p>
+              </div>
+            )
         }
-
-        {!loading && movies.length === 0 && (
-          <p className="text-sm" style={{ fontFamily: 'Inter', color: '#4a4a4a' }}>
-            No movies found.
-          </p>
-        )}
       </div>
     </section>
   );

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 import { fetchTrending } from '../services/api';
+import { useAuth } from '../hooks/useAuth';
 
 const FEATURES = [
   {
@@ -25,6 +26,7 @@ const FEATURES = [
 const PLACEHOLDER = 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=400&q=80';
 
 export default function Landing() {
+  const { user } = useAuth();
   const [trending, setTrending] = useState([]);
   const [trendingLoading, setTrendingLoading] = useState(true);
 
@@ -39,7 +41,7 @@ export default function Landing() {
     <div style={{ background: '#131313', minHeight: '100vh' }}>
       <Navbar />
 
-      {/* ── HERO ────────────────────────────────────────────────── */}
+      {/* ── HERO ───────────────────────────────────────────────── */}
       <section className="relative h-screen flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 z-0"
           style={{ background: 'linear-gradient(135deg, #0e0e0e 0%, #1a0a00 50%, #0e0e0e 100%)' }}>
@@ -67,37 +69,68 @@ export default function Landing() {
             AI-powered recommendations based on your unique cinematic taste.
           </p>
 
+          {/* ── CTA adapts to auth state ── */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-5">
-            <Link to="/auth?mode=signup"
-              className="px-10 py-4 text-sm font-black uppercase tracking-widest transition-all hover:scale-105 active:scale-95"
-              style={{
-                fontFamily: 'Epilogue',
-                background: 'linear-gradient(135deg,#ffb599,#ef6c33)',
-                color: '#5a1c00',
-                boxShadow: '0 0 30px rgba(239,108,51,0.4)',
-                borderRadius: '0.125rem',
-              }}>
-              Get Started — It's Free
-            </Link>
-            <Link to="/auth"
-              className="px-10 py-4 text-sm font-black uppercase tracking-widest transition-all hover:scale-105 active:scale-95"
-              style={{
-                fontFamily: 'Epilogue',
-                background: 'rgba(53,53,52,0.4)',
-                backdropFilter: 'blur(20px)',
-                color: '#e5e2e1',
-                border: '1px solid rgba(255,255,255,0.1)',
-                borderRadius: '0.125rem',
-              }}>
-              Login
-            </Link>
+            {user ? (
+              <>
+                <Link to="/home"
+                  className="px-10 py-4 text-sm font-black uppercase tracking-widest transition-all hover:scale-105 active:scale-95"
+                  style={{
+                    fontFamily: 'Epilogue',
+                    background: 'linear-gradient(135deg,#ffb599,#ef6c33)',
+                    color: '#5a1c00',
+                    boxShadow: '0 0 30px rgba(239,108,51,0.4)',
+                    borderRadius: '0.125rem',
+                  }}>
+                  Enter the Lobby →
+                </Link>
+                <Link to="/recommendations"
+                  className="px-10 py-4 text-sm font-black uppercase tracking-widest transition-all hover:scale-105 active:scale-95"
+                  style={{
+                    fontFamily: 'Epilogue',
+                    background: 'rgba(53,53,52,0.4)',
+                    backdropFilter: 'blur(20px)',
+                    color: '#e5e2e1',
+                    border: '1px solid rgba(255,255,255,0.1)',
+                    borderRadius: '0.125rem',
+                  }}>
+                  My Recommendations
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link to="/auth?mode=signup"
+                  className="px-10 py-4 text-sm font-black uppercase tracking-widest transition-all hover:scale-105 active:scale-95"
+                  style={{
+                    fontFamily: 'Epilogue',
+                    background: 'linear-gradient(135deg,#ffb599,#ef6c33)',
+                    color: '#5a1c00',
+                    boxShadow: '0 0 30px rgba(239,108,51,0.4)',
+                    borderRadius: '0.125rem',
+                  }}>
+                  Get Started — It's Free
+                </Link>
+                <Link to="/auth"
+                  className="px-10 py-4 text-sm font-black uppercase tracking-widest transition-all hover:scale-105 active:scale-95"
+                  style={{
+                    fontFamily: 'Epilogue',
+                    background: 'rgba(53,53,52,0.4)',
+                    backdropFilter: 'blur(20px)',
+                    color: '#e5e2e1',
+                    border: '1px solid rgba(255,255,255,0.1)',
+                    borderRadius: '0.125rem',
+                  }}>
+                  Login
+                </Link>
+              </>
+            )}
           </div>
         </div>
 
         <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce" style={{ color: '#ffb599' }}>↓</div>
       </section>
 
-      {/* ── FEATURES ────────────────────────────────────────────── */}
+      {/* ── FEATURES ─────────────────────────────────────────── */}
       <section className="py-28 px-8 md:px-12" style={{ background: '#131313' }}>
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
           {FEATURES.map((f, i) => (
@@ -110,9 +143,7 @@ export default function Landing() {
                 {f.icon}
               </div>
               <h3 className="text-xl font-black uppercase tracking-tight mb-4"
-                style={{ fontFamily: 'Epilogue, sans-serif', color: '#e5e2e1' }}>
-                {f.title}
-              </h3>
+                style={{ fontFamily: 'Epilogue, sans-serif', color: '#e5e2e1' }}>{f.title}</h3>
               <p className="leading-relaxed" style={{ fontFamily: 'Inter', color: '#a78b80', fontSize: '0.9rem' }}>
                 {f.desc}
               </p>
@@ -121,7 +152,7 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ── NOW TRENDING ─────────────────────────────────────────── */}
+      {/* ── NOW TRENDING ─────────────────────────────────────── */}
       <section className="py-24 overflow-hidden" style={{ background: '#0e0e0e' }}>
         <div className="px-8 md:px-12 mb-10">
           <span className="block text-[10px] uppercase tracking-[0.4em] mb-3"
@@ -144,10 +175,10 @@ export default function Landing() {
             ))
             : trending.length === 0
               ? (
-                <div className="py-16 text-center w-full">
+                <div className="py-16 w-full text-center">
                   <p className="text-sm" style={{ fontFamily: 'Inter', color: '#4a4a4a' }}>
-                    No trending movies yet. Add some movies in the{' '}
-                    <Link to="/admin" style={{ color: '#ffb599' }}>admin panel</Link>.
+                    No movies yet.{' '}
+                    {user && <Link to="/admin" style={{ color: '#ffb599' }}>Add some in Admin →</Link>}
                   </p>
                 </div>
               )
@@ -187,24 +218,38 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ── FINAL CTA ────────────────────────────────────────────── */}
+      {/* ── FINAL CTA ─────────────────────────────────────────── */}
       <section className="py-40 flex flex-col items-center justify-center text-center px-6"
         style={{ background: '#131313', borderTop: '1px solid rgba(255,255,255,0.04)' }}>
         <h2 className="font-black uppercase leading-tight mb-10"
           style={{ fontFamily: 'Epilogue, sans-serif', fontSize: 'clamp(2.5rem, 7vw, 5rem)', color: '#e5e2e1', letterSpacing: '-0.02em' }}>
           Your Digital Auteur<br />Journey Begins Now.
         </h2>
-        <Link to="/auth?mode=signup"
-          className="px-16 py-5 text-lg font-black uppercase tracking-widest transition-all hover:scale-110 active:scale-95"
-          style={{
-            fontFamily: 'Epilogue',
-            background: 'linear-gradient(135deg,#ffb599,#ef6c33)',
-            color: '#5a1c00',
-            boxShadow: '0 0 50px rgba(255,181,153,0.2)',
-            borderRadius: '0.125rem',
-          }}>
-          Create Your Account
-        </Link>
+        {user ? (
+          <Link to="/home"
+            className="px-16 py-5 text-lg font-black uppercase tracking-widest transition-all hover:scale-110 active:scale-95"
+            style={{
+              fontFamily: 'Epilogue',
+              background: 'linear-gradient(135deg,#ffb599,#ef6c33)',
+              color: '#5a1c00',
+              boxShadow: '0 0 50px rgba(255,181,153,0.2)',
+              borderRadius: '0.125rem',
+            }}>
+            Enter the Lobby →
+          </Link>
+        ) : (
+          <Link to="/auth?mode=signup"
+            className="px-16 py-5 text-lg font-black uppercase tracking-widest transition-all hover:scale-110 active:scale-95"
+            style={{
+              fontFamily: 'Epilogue',
+              background: 'linear-gradient(135deg,#ffb599,#ef6c33)',
+              color: '#5a1c00',
+              boxShadow: '0 0 50px rgba(255,181,153,0.2)',
+              borderRadius: '0.125rem',
+            }}>
+            Create Your Account
+          </Link>
+        )}
       </section>
 
       <Footer />
