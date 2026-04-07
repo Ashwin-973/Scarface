@@ -16,6 +16,9 @@ api.interceptors.request.use(async (config) => {
 });
 
 // ── Movies (public) ──────────────────────────────────────────────────────────
+export const fetchGenres = () =>
+  api.get('/movies/genres').then(r => r.data);
+
 export const fetchTrending = (limit = 10) =>
   api.get('/movies/trending', { params: { limit } }).then(r => r.data);
 
