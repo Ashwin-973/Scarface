@@ -127,4 +127,4 @@ Scarface/
 
 ---
 
-*© 2024 Scarface Digital Auteur. All Rights Reserved.*
+*© 2026 Scarface Digital Auteur. All Rights Reserved.*
